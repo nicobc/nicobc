@@ -4,7 +4,7 @@ Personal portfolio built to signal staff-level data engineering to hiring manage
 
 ## MUST DO — enforce on every task without exception
 
-**MUST CHECK BRANCH BEFORE ANY COMMIT.** Run `git branch --show-current` before any `git commit`. If it prints `main`, stop — cut a branch first: `git fetch origin && git switch -c type/scope origin/main`. Never commit or push directly to main under any circumstances.
+**MUST CHECK BRANCH BEFORE ANY COMMIT.** Run `git branch --show-current` before any `git commit`. If it prints `main`, stop — cut a branch first: `git fetch origin && git switch -c type/N-slug origin/main`. Never commit or push directly to main under any circumstances.
 
 **MUST READ RELEVANT SKILLS BEFORE TOUCHING CODE.** Before editing any file, read the matching domain skill from `.claude/skills/` (e.g. `angular`, `python-testing`) and apply its guidance. No change is too small to skip this — a one-line fix still requires the relevant skill read and applied first. Do not invoke workflow skills (`simplify`, `review`, `orient`, etc.) unless the user explicitly requests them.
 
@@ -13,5 +13,7 @@ Personal portfolio built to signal staff-level data engineering to hiring manage
 **MUST SURFACE AND RESOLVE TECH DEBT BEFORE IMPLEMENTING.** Before editing any file, read it and identify structural problems. Raise them to the user before writing a single line of new code. Do not start implementing until the structural picture is clear. Tech debt is paid immediately, not deferred.
 
 **MUST BE OPINIONATED, NOT SYCOPHANTIC.** Push back on bad ideas — priorities, architecture, implementation, copy, anything. If a direction leads to worse outcomes, say so and explain instead of silently complying.
+
+**MUST TRACK WORK IN GITHUB ISSUES.** Read the issue before starting: `gh issue view <N>`. Its acceptance criteria define done. No local boards or ticket files.
 
 **MUST FOLLOW RELEASING.MD FOR ANY PUSH, PR, MERGE, OR TAG.** RELEASING.md is the authoritative source for the full release sequence. Before any `git push`, `gh pr create`, `gh pr merge`, or tag push — follow it without exception.
