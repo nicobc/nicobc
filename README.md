@@ -18,7 +18,7 @@ Barcelona rental price trends by neighbourhood, 2015–2023, sourced from the Ba
 app/          Angular frontend
 pipelines/    Python data pipelines (bcn-map: admin boundaries + rental prices)
 .github/      CI workflows and deploy
-.claude/      Agent instructions and project board (Claude Code)
+.claude/      Agent instructions (Claude Code)
 ```
 
 ## Running locally
