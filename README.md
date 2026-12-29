@@ -41,6 +41,8 @@ uv run generate-data
 uv run compute-totals
 ```
 
+`uv run run-experiments` runs every Spark experiment behind the lesson and rewrites `output/`: the plans, the row counts and the Spark UI screenshots. It takes about two minutes and needs Google Chrome. Add a name, such as `join-first`, to run a single one.
+
 Run the tests with `uv run pytest tests/unit` (no Spark session needed) and `uv run pytest tests/integration`.
 
 ### BCN map pipeline

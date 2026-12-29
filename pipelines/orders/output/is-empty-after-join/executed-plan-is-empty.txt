@@ -1,0 +1,73 @@
+== Physical Plan ==
+CollectLimit (13)
++- * Project (12)
+   +- * SortMergeJoin Inner (11)
+      :- * Sort (5)
+      :  +- Exchange (4)
+      :     +- * Filter (3)
+      :        +- * ColumnarToRow (2)
+      :           +- Scan parquet  (1)
+      +- * Sort (10)
+         +- Exchange (9)
+            +- * Filter (8)
+               +- * ColumnarToRow (7)
+                  +- Scan parquet  (6)
+
+
+(1) Scan parquet 
+Output [1]: [customer_id#1L]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/spark-lesson/orders.parquet]
+PushedFilters: [IsNotNull(customer_id)]
+ReadSchema: struct<customer_id:bigint>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [1]: [customer_id#1L]
+
+(3) Filter [codegen id : 1]
+Input [1]: [customer_id#1L]
+Condition : isnotnull(customer_id#1L)
+
+(4) Exchange
+Input [1]: [customer_id#1L]
+Arguments: hashpartitioning(customer_id#1L, 10), ENSURE_REQUIREMENTS, [plan_id=52]
+
+(5) Sort [codegen id : 2]
+Input [1]: [customer_id#1L]
+Arguments: [customer_id#1L ASC NULLS FIRST], false, 0
+
+(6) Scan parquet 
+Output [1]: [customer_id#3L]
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/spark-lesson/customers.parquet]
+PushedFilters: [IsNotNull(customer_id)]
+ReadSchema: struct<customer_id:bigint>
+
+(7) ColumnarToRow [codegen id : 3]
+Input [1]: [customer_id#3L]
+
+(8) Filter [codegen id : 3]
+Input [1]: [customer_id#3L]
+Condition : isnotnull(customer_id#3L)
+
+(9) Exchange
+Input [1]: [customer_id#3L]
+Arguments: hashpartitioning(customer_id#3L, 10), ENSURE_REQUIREMENTS, [plan_id=61]
+
+(10) Sort [codegen id : 4]
+Input [1]: [customer_id#3L]
+Arguments: [customer_id#3L ASC NULLS FIRST], false, 0
+
+(11) SortMergeJoin [codegen id : 5]
+Left keys [1]: [customer_id#1L]
+Right keys [1]: [customer_id#3L]
+Join type: Inner
+Join condition: None
+
+(12) Project [codegen id : 5]
+Output: []
+Input [2]: [customer_id#1L, customer_id#3L]
+
+(13) CollectLimit
+Input: []
+Arguments: 1

@@ -1,0 +1,46 @@
+== Parsed Logical Plan ==
+'Aggregate ['country], ['country, 'sum('amount) AS total_amount#12]
++- Project [customer_id#3L, amount#5, country#1]
+   +- Join Inner, (customer_id#3L = customer_id#0L)
+      :- Aggregate [customer_id#3L], [customer_id#3L, sum(amount#4) AS amount#5]
+      :  +- Relation [order_id#2L,customer_id#3L,amount#4] parquet
+      +- Relation [customer_id#0L,country#1] parquet
+
+== Analyzed Logical Plan ==
+country: string, total_amount: decimal(30,2)
+Aggregate [country#1], [country#1, sum(amount#5) AS total_amount#12]
++- Project [customer_id#3L, amount#5, country#1]
+   +- Join Inner, (customer_id#3L = customer_id#0L)
+      :- Aggregate [customer_id#3L], [customer_id#3L, sum(amount#4) AS amount#5]
+      :  +- Relation [order_id#2L,customer_id#3L,amount#4] parquet
+      +- Relation [customer_id#0L,country#1] parquet
+
+== Optimized Logical Plan ==
+Aggregate [country#1], [country#1, sum(amount#5) AS total_amount#12]
++- Project [amount#5, country#1]
+   +- Join Inner, (customer_id#3L = customer_id#0L)
+      :- Aggregate [customer_id#3L], [customer_id#3L, sum(amount#4) AS amount#5]
+      :  +- Project [customer_id#3L, amount#4]
+      :     +- Filter isnotnull(customer_id#3L)
+      :        +- Relation [order_id#2L,customer_id#3L,amount#4] parquet
+      +- Filter isnotnull(customer_id#0L)
+         +- Relation [customer_id#0L,country#1] parquet
+
+== Physical Plan ==
+*(6) HashAggregate(keys=[country#1], functions=[sum(amount#5)], output=[country#1, total_amount#12])
++- Exchange hashpartitioning(country#1, 10), ENSURE_REQUIREMENTS, [plan_id=99]
+   +- *(5) HashAggregate(keys=[country#1], functions=[partial_sum(amount#5)], output=[country#1, sum#19, isEmpty#20])
+      +- *(5) Project [amount#5, country#1]
+         +- *(5) SortMergeJoin [customer_id#3L], [customer_id#0L], Inner
+            :- *(2) Sort [customer_id#3L ASC NULLS FIRST], false, 0
+            :  +- *(2) HashAggregate(keys=[customer_id#3L], functions=[sum(amount#4)], output=[customer_id#3L, amount#5])
+            :     +- Exchange hashpartitioning(customer_id#3L, 10), ENSURE_REQUIREMENTS, [plan_id=80]
+            :        +- *(1) HashAggregate(keys=[customer_id#3L], functions=[partial_sum(amount#4)], output=[customer_id#3L, sum#23, isEmpty#24])
+            :           +- *(1) Filter isnotnull(customer_id#3L)
+            :              +- *(1) ColumnarToRow
+            :                 +- FileScan parquet [customer_id#3L,amount#4] Batched: true, DataFilters: [isnotnull(customer_id#3L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/spark-lesson/orders.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(customer_id)], ReadSchema: struct<customer_id:bigint,amount:decimal(10,2)>
+            +- *(4) Sort [customer_id#0L ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(customer_id#0L, 10), ENSURE_REQUIREMENTS, [plan_id=90]
+                  +- *(3) Filter isnotnull(customer_id#0L)
+                     +- *(3) ColumnarToRow
+                        +- FileScan parquet [customer_id#0L,country#1] Batched: true, DataFilters: [isnotnull(customer_id#0L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/spark-lesson/customers.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(customer_id)], ReadSchema: struct<customer_id:bigint,country:string>

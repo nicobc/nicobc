@@ -1,0 +1,18 @@
+{
+  "spark_version": "4.3.0",
+  "settings": {
+    "spark.sql.adaptive.enabled": "false",
+    "spark.sql.autoBroadcastJoinThreshold": "-1",
+    "spark.sql.shuffle.partitions": "10",
+    "spark.hadoop.parquet.hadoop.vectored.io.enabled": "false",
+    "spark.sql.files.maxPartitionBytes": "18649158"
+  },
+  "cores": 4,
+  "customers": 1000,
+  "orders": 20000000,
+  "partitions": 8,
+  "tasks": 29,
+  "rows_read": 20001000,
+  "bytes_read": 66929128,
+  "rows_shuffled": 9050
+}
