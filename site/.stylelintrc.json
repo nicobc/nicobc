@@ -1,0 +1,18 @@
+{
+  "extends": ["stylelint-config-standard", "stylelint-config-html/astro"],
+  "rules": {
+    "color-no-hex": [true, { "message": "Use a color token from src/styles/tokens.css" }],
+    "color-named": ["never", { "message": "Use a color token from src/styles/tokens.css" }],
+    "declaration-property-value-allowed-list": [
+      { "font-size": ["/^var\\(--/"], "font-family": ["/^var\\(--/"] },
+      { "message": "Use a type token from src/styles/tokens.css" }
+    ],
+    "selector-pseudo-class-no-unknown": [true, { "ignorePseudoClasses": ["global"] }]
+  },
+  "overrides": [
+    {
+      "files": ["src/styles/tokens.css"],
+      "rules": { "color-no-hex": null }
+    }
+  ]
+}

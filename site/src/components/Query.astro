@@ -1,0 +1,77 @@
+---
+/** A plan as printed by `explain`, next to the same plan in the Spark UI. */
+import { readText, splitPlans } from '../lib/experiments';
+import Notes from './Notes.astro';
+import Output from './Output.astro';
+import Picture from './Picture.astro';
+
+interface Props {
+  caption: string;
+  experiment: string;
+  alt: string;
+  /** Each mark points to one plan line and to the matching box in the screenshot. */
+  marks: { line: RegExp; at: [x: number, y: number]; note: string }[];
+}
+const { caption, experiment, alt, marks } = Astro.props;
+const explain = readText(`${experiment}/explain.txt`);
+---
+
+<figure class="wide">
+  <figcaption>{caption}</figcaption>
+  <div>
+    <p>explain, physical plan</p>
+    <Output text={splitPlans(explain).physical} marks={marks.map((mark) => mark.line)} />
+    <details>
+      <summary>Full explain output</summary>
+      <Output text={explain} />
+    </details>
+    <Notes notes={marks.map((mark) => mark.note)} />
+  </div>
+  <div>
+    <p>Spark UI</p>
+    <Picture
+      path={`${experiment}/plan.png`}
+      {alt}
+      size="plan"
+      markers={marks.map((mark) => mark.at)}
+    />
+  </div>
+</figure>
+
+<style>
+  figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+    margin-block: var(--space-4);
+  }
+
+  figcaption {
+    font-weight: 700;
+  }
+
+  p,
+  details {
+    margin: var(--space-1) 0;
+    color: var(--soft);
+    font-size: var(--text-small);
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  details[open] > summary {
+    margin-bottom: var(--space-1);
+  }
+
+  @media (width >= 56rem) {
+    figure {
+      grid-template-columns: minmax(0, 1fr) var(--width-plan);
+    }
+
+    figcaption {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

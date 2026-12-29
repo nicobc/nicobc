@@ -1,0 +1,29 @@
+---
+/** A captioned Spark UI screenshot on its own. */
+import type { ComponentProps } from 'astro/types';
+import Notes from './Notes.astro';
+import Picture from './Picture.astro';
+
+interface Props extends Omit<ComponentProps<typeof Picture>, 'markers'> {
+  caption: string;
+  marks?: { at: [x: number, y: number]; note: string }[];
+}
+const { caption, marks = [], size = 'wide', ...picture } = Astro.props;
+---
+
+<figure class:list={{ wide: size === 'wide' }}>
+  <figcaption>{caption}</figcaption>
+  <Picture {...picture} {size} markers={marks.map((mark) => mark.at)} />
+  {marks.length > 0 && <Notes notes={marks.map((mark) => mark.note)} />}
+</figure>
+
+<style>
+  figure {
+    margin-block: var(--space-4);
+  }
+
+  figcaption {
+    margin-bottom: var(--space-1);
+    font-weight: 700;
+  }
+</style>

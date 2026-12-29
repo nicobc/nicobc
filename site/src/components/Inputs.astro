@@ -1,0 +1,53 @@
+---
+/** Every number a reader needs to check the screenshots. */
+interface Props {
+  rows: [value: number, meaning: string][];
+}
+const { rows } = Astro.props;
+---
+
+<table>
+  <caption>The numbers behind every screenshot</caption>
+  <tbody>
+    {rows.map(([value, meaning]) => (
+      <tr>
+        <th scope="row">{value.toLocaleString('en')}</th>
+        <td>{meaning}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  table {
+    display: block;
+    margin: var(--space-3) 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--panel);
+    font-size: var(--text-small);
+  }
+
+  caption {
+    display: block;
+    padding-bottom: var(--space-1);
+    font-weight: 700;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    width: 7.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  td {
+    color: var(--soft);
+  }
+</style>

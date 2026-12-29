@@ -1,0 +1,22 @@
+---
+import type { IconDefinition } from '@fortawesome/free-brands-svg-icons';
+
+interface Props {
+  icon: IconDefinition;
+}
+const [width, height, , , path] = Astro.props.icon.icon;
+---
+
+<svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+  {[path].flat().map((d) => (
+    <path {d} />
+  ))}
+</svg>
+
+<style>
+  svg {
+    display: block;
+    height: 1.35rem;
+    fill: currentcolor;
+  }
+</style>

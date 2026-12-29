@@ -1,0 +1,32 @@
+/* The only place where colors, type and spacing are defined. */
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#fff, #1a1b1e);
+  --ink: light-dark(#1a1b1e, #f1f1f3);
+  --soft: light-dark(#5b5d66, #a9abb5);
+  --panel: light-dark(#f4f4f6, #25272b);
+  --line: light-dark(#dcdce2, #3a3c43);
+  --accent: light-dark(#d33a3a, #f87171);
+  --on-accent: light-dark(#fff, #1a1b1e);
+  --shadow: #0003;
+  --screenshot-bg: #fff; /* Spark UI screenshots are always light */
+  --sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --mono: 'Fira Code Variable', ui-monospace, monospace;
+  --text-marker: 0.75rem;
+  --text-output: 0.8125rem;
+  --text-small: 0.875rem;
+  --text-body: 1.0625rem;
+  --text-lead: 1.2rem;
+  --text-h2: 1.625rem;
+  --text-h1: clamp(2rem, 6vw, 3rem);
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4.5rem;
+  --width-text: 42rem;
+  --width-wide: 62rem;
+  --width-plan: 19rem;
+  --radius: 6px;
+}

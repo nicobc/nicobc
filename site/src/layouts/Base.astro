@@ -1,0 +1,59 @@
+---
+import '@fontsource-variable/fira-code';
+import '@fontsource-variable/plus-jakarta-sans';
+import { faGithub, faLinkedin } from '@fortawesome/free-brands-svg-icons';
+import Icon from '../components/Icon.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="page">
+    <header>
+      <a class="name" href="/">
+        Nicolas Contreras
+      </a>
+      <a href="https://github.com/nicobc" aria-label="GitHub">
+        <Icon icon={faGithub} />
+      </a>
+      <a href="https://linkedin.com/in/nicobc" aria-label="LinkedIn">
+        <Icon icon={faLinkedin} />
+      </a>
+    </header>
+    <slot />
+  </body>
+</html>
+
+<style>
+  body {
+    padding-bottom: var(--space-5);
+  }
+
+  header {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding-block: var(--space-3);
+  }
+
+  .name {
+    margin-right: auto;
+    font-size: var(--text-small);
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>

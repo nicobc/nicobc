@@ -11,6 +11,7 @@ jobs:
       app: ${{ steps.filter.outputs.app }}
       bcnmap: ${{ steps.filter.outputs.bcnmap }}
       orders: ${{ steps.filter.outputs.orders }}
+      site: ${{ steps.filter.outputs.site }}
     steps:
       - uses: dorny/paths-filter@v4.0.1
         id: filter
@@ -22,6 +23,9 @@ jobs:
               - 'pipelines/bcn-map/**'
             orders:
               - 'pipelines/orders/**'
+            site:
+              - 'site/**'
+              - 'pipelines/orders/output/**'
 
   app:
     needs: changes
@@ -82,9 +86,28 @@ jobs:
       - run: uv run pytest tests/unit
       - run: uv run pytest tests/integration
 
+  site:
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run build
+
   # The only check branch protection requires. Every job above must be listed in `needs`.
   status:
-    needs: [changes, app, bcn-map, orders]
+    needs: [changes, app, bcn-map, orders, site]
     if: always()
     runs-on: ubuntu-latest
     steps:

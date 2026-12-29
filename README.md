@@ -15,6 +15,7 @@ Barcelona rental price trends by neighbourhood, 2015–2023, sourced from the Ba
 ## Repo structure
 
 ```
+site/         The website (Astro), replacing app/
 app/          Angular frontend
 pipelines/    Python data pipelines (orders: PySpark; bcn-map: admin boundaries + rental prices)
 .github/      CI workflows and deploy
@@ -23,7 +24,17 @@ pipelines/    Python data pipelines (orders: PySpark; bcn-map: admin boundaries 
 
 ## Running locally
 
-### Frontend
+### Site
+
+```bash
+cd site
+npm install
+npm run dev
+```
+
+The pages read plans, numbers and screenshots from `pipelines/orders/output` when the site is built.
+
+### Angular app
 
 ```bash
 cd app
@@ -41,7 +52,7 @@ uv run generate-data
 uv run compute-totals
 ```
 
-`uv run run-experiments` runs every Spark experiment behind the lesson and rewrites `output/`: the plans, the row counts and the Spark UI screenshots. It takes about two minutes and needs Google Chrome. Add a name, such as `join-first`, to run a single one.
+`uv run run-experiments` runs every Spark experiment behind the walkthroughs and rewrites `output/`: the plans, the row counts and the Spark UI screenshots. It takes about two minutes and needs Google Chrome. Add a name, such as `join-first`, to run a single one.
 
 Run the tests with `uv run pytest tests/unit` (no Spark session needed) and `uv run pytest tests/integration`.
 
