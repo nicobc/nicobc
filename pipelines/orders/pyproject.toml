@@ -1,0 +1,27 @@
+[project]
+name = "orders"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "numpy>=2.6",
+    "pyarrow>=27",
+    "pyspark==4.3.0",
+]
+
+[project.scripts]
+generate-data = "orders.generate_data:main"
+compute-totals = "orders.compute_totals:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = ["pytest>=9", "ruff>=0.17", "ty>=1.5", "vulture>=2.16"]
+
+[tool.ruff.lint]
+select = ["ANN", "B", "E", "F", "I", "PT", "SIM", "UP"]
+
+[tool.vulture]
+paths = ["orders"]
+ignore_names = ["main"]
