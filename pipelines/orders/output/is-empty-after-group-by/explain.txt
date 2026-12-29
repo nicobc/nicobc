@@ -1,0 +1,20 @@
+== Parsed Logical Plan ==
+'Aggregate ['customer_id], ['customer_id, 'sum('amount) AS total_amount#3]
++- Relation [order_id#0L,customer_id#1L,amount#2] parquet
+
+== Analyzed Logical Plan ==
+customer_id: bigint, total_amount: decimal(20,2)
+Aggregate [customer_id#1L], [customer_id#1L, sum(amount#2) AS total_amount#3]
++- Relation [order_id#0L,customer_id#1L,amount#2] parquet
+
+== Optimized Logical Plan ==
+Aggregate [customer_id#1L], [customer_id#1L, sum(amount#2) AS total_amount#3]
++- Project [customer_id#1L, amount#2]
+   +- Relation [order_id#0L,customer_id#1L,amount#2] parquet
+
+== Physical Plan ==
+*(2) HashAggregate(keys=[customer_id#1L], functions=[sum(amount#2)], output=[customer_id#1L, total_amount#3])
++- Exchange hashpartitioning(customer_id#1L, 10), ENSURE_REQUIREMENTS, [plan_id=82]
+   +- *(1) HashAggregate(keys=[customer_id#1L], functions=[partial_sum(amount#2)], output=[customer_id#1L, sum#11, isEmpty#12])
+      +- *(1) ColumnarToRow
+         +- FileScan parquet [customer_id#1L,amount#2] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/spark-lesson/orders.parquet], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<customer_id:bigint,amount:decimal(10,2)>

@@ -1,0 +1,1 @@
+AnalysisException: [PATH_NOT_FOUND] Path does not exist: file:/tmp/spark-lesson/orders.parquet. SQLSTATE: 42K03

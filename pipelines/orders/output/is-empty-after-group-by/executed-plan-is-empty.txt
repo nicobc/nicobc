@@ -1,0 +1,18 @@
+== Physical Plan ==
+CollectLimit (3)
++- * ColumnarToRow (2)
+   +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output: []
+Batched: true
+Location: InMemoryFileIndex [file:/tmp/spark-lesson/orders.parquet]
+ReadSchema: struct<>
+
+(2) ColumnarToRow [codegen id : 1]
+Input: []
+
+(3) CollectLimit
+Input: []
+Arguments: 1

@@ -11,13 +11,20 @@ dependencies = [
 [project.scripts]
 generate-data = "orders.generate_data:main"
 compute-totals = "orders.compute_totals:main"
+run-experiments = "orders.experiments:main"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [dependency-groups]
-dev = ["pytest>=9", "ruff>=0.17", "ty>=1.5", "vulture>=2.16"]
+dev = [
+    "playwright>=1.66.1",
+    "pytest>=9",
+    "ruff>=0.17",
+    "ty>=1.5",
+    "vulture>=2.16",
+]
 
 [tool.ruff.lint]
 select = ["ANN", "B", "E", "F", "I", "PT", "SIM", "UP"]

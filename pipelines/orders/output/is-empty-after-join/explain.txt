@@ -1,0 +1,41 @@
+== Parsed Logical Plan ==
+'Aggregate ['country], ['country, 'sum('amount) AS total_amount#7]
++- Project [customer_id#1L, order_id#0L, amount#2, country#4]
+   +- Join Inner, (customer_id#1L = customer_id#3L)
+      :- Relation [order_id#0L,customer_id#1L,amount#2] parquet
+      +- Relation [customer_id#3L,country#4] parquet
+
+== Analyzed Logical Plan ==
+country: string, total_amount: decimal(20,2)
+Aggregate [country#4], [country#4, sum(amount#2) AS total_amount#7]
++- Project [customer_id#1L, order_id#0L, amount#2, country#4]
+   +- Join Inner, (customer_id#1L = customer_id#3L)
+      :- Relation [order_id#0L,customer_id#1L,amount#2] parquet
+      +- Relation [customer_id#3L,country#4] parquet
+
+== Optimized Logical Plan ==
+Aggregate [country#4], [country#4, sum(amount#2) AS total_amount#7]
++- Project [amount#2, country#4]
+   +- Join Inner, (customer_id#1L = customer_id#3L)
+      :- Project [customer_id#1L, amount#2]
+      :  +- Filter isnotnull(customer_id#1L)
+      :     +- Relation [order_id#0L,customer_id#1L,amount#2] parquet
+      +- Filter isnotnull(customer_id#3L)
+         +- Relation [customer_id#3L,country#4] parquet
+
+== Physical Plan ==
+*(6) HashAggregate(keys=[country#4], functions=[sum(amount#2)], output=[country#4, total_amount#7])
++- Exchange hashpartitioning(country#4, 10), ENSURE_REQUIREMENTS, [plan_id=305]
+   +- *(5) HashAggregate(keys=[country#4], functions=[partial_sum(amount#2)], output=[country#4, sum#15, isEmpty#16])
+      +- *(5) Project [amount#2, country#4]
+         +- *(5) SortMergeJoin [customer_id#1L], [customer_id#3L], Inner
+            :- *(2) Sort [customer_id#1L ASC NULLS FIRST], false, 0
+            :  +- Exchange hashpartitioning(customer_id#1L, 10), ENSURE_REQUIREMENTS, [plan_id=287]
+            :     +- *(1) Filter isnotnull(customer_id#1L)
+            :        +- *(1) ColumnarToRow
+            :           +- FileScan parquet [customer_id#1L,amount#2] Batched: true, DataFilters: [isnotnull(customer_id#1L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/spark-lesson/orders.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(customer_id)], ReadSchema: struct<customer_id:bigint,amount:decimal(10,2)>
+            +- *(4) Sort [customer_id#3L ASC NULLS FIRST], false, 0
+               +- Exchange hashpartitioning(customer_id#3L, 10), ENSURE_REQUIREMENTS, [plan_id=296]
+                  +- *(3) Filter isnotnull(customer_id#3L)
+                     +- *(3) ColumnarToRow
+                        +- FileScan parquet [customer_id#3L,country#4] Batched: true, DataFilters: [isnotnull(customer_id#3L)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/tmp/spark-lesson/customers.parquet], PartitionFilters: [], PushedFilters: [IsNotNull(customer_id)], ReadSchema: struct<customer_id:bigint,country:string>
