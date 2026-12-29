@@ -1,0 +1,23 @@
+---
+/** Captioned Spark output on its own. */
+import Output from './Output.astro';
+
+interface Props {
+  caption: string;
+  text: string;
+}
+const { caption, text } = Astro.props;
+---
+
+<figure>
+  <figcaption>{caption}</figcaption>
+  <Output {text} />
+</figure>
+
+<style>
+  figcaption {
+    margin-bottom: var(--space-1);
+    color: var(--soft);
+    font-size: var(--text-small);
+  }
+</style>

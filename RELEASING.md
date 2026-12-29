@@ -51,7 +51,7 @@ Add a test plan only when there is something to test, and tick its items as they
 
 ## Releases
 
-A milestone ships as one release once all its issues are closed. It needs a tag when it changes non-test files under `app/src/` or `pipelines/`. Changes confined to CI config, tests, `.claude/` or documentation do not.
+A milestone ships as one release once all its issues are closed. It needs a tag when it changes non-test files under `site/` or `pipelines/`. Changes confined to CI config, tests, `.claude/` or documentation do not.
 
 With the owner's approval, tag `main`:
 

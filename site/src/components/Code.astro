@@ -1,0 +1,39 @@
+---
+/** Short code sample. `mark` highlights the call to look at. */
+interface Props {
+  caption: string;
+  code: string;
+  mark: string;
+}
+const { caption, code, mark } = Astro.props;
+const [before, after] = code.split(mark);
+if (after === undefined) throw new Error(`"${mark}" is not in the code sample`);
+---
+
+<figure>
+  <figcaption>{caption}</figcaption>
+  <pre tabindex="0"><code>{before}<mark>{mark}</mark>{after}</code></pre>
+</figure>
+
+<style>
+  figcaption {
+    margin-bottom: var(--space-1);
+    color: var(--soft);
+    font-size: var(--text-small);
+  }
+
+  pre {
+    margin: 0;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    background: var(--panel);
+    overflow-x: auto;
+    font-size: var(--text-output);
+  }
+
+  mark {
+    background: none;
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>

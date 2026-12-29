@@ -1,0 +1,53 @@
+---
+/** Text printed by Spark, with optional markers on the lines that matter. */
+import Marker from './Marker.astro';
+
+interface Props {
+  text: string;
+  /** Marker 1 goes on the first line matching the first pattern, and so on. */
+  marks?: RegExp[];
+}
+const { text, marks = [] } = Astro.props;
+const lines = text.split('\n');
+const markers = new Map(
+  marks.map((pattern, index) => {
+    const line = lines.findIndex((candidate) => pattern.test(candidate));
+    if (line === -1) throw new Error(`No line matches ${pattern}`);
+    return [line, index + 1];
+  }),
+);
+---
+
+<pre class:list={{ marked: marks.length > 0 }} tabindex="0"><code>{
+  lines.map((line, index) => {
+    const number = markers.get(index);
+    return <span class:list={{ hit: number }}>{number && <Marker number={number} style="position:absolute;left:-2rem;top:0.05rem" />}{line || ' '}</span>;
+  })
+}</code></pre>
+
+<style>
+  pre {
+    max-height: 32rem;
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: auto;
+    font-size: var(--text-output);
+    line-height: 1.7;
+  }
+
+  .marked {
+    padding-left: 2.6rem;
+  }
+
+  span {
+    display: block;
+    position: relative;
+    width: max-content;
+  }
+
+  .hit {
+    font-weight: 600;
+  }
+</style>

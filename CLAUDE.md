@@ -18,7 +18,7 @@ Personal portfolio built to signal staff-level data engineering to hiring manage
 ## Frontend
 
 - One shared component per kind of element. Reuse or extend it; never restyle the same kind of element by hand on a page.
-- Colors, spacing, and type sizes come from one set of shared tokens. No one-off values.
+- Colors, spacing, and type sizes come from `site/src/styles/tokens.css`. No one-off values.
 - A new component or token needs a reason the existing ones don't cover. State it in the PR.
 
 ## Tests
@@ -27,4 +27,7 @@ Personal portfolio built to signal staff-level data engineering to hiring manage
 
 ## Site copy
 
+- Welcome the reader in a personal tone. In the technical text, talk about Spark and use "you" sparingly. Never sound colloquial or condescending.
+- Use Spark's vocabulary (partial aggregation, shuffle, stage) and explain each term in the same sentence. Leave out a term that needs a detour.
+- Show real output. Read plans, numbers, and screenshots from the experiment files, and say when something is cut.
 - Write like a person. No "X, not Y" contrasts, rhetorical triples, punchline fragments, or marketing tone.

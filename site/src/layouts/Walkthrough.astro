@@ -1,0 +1,15 @@
+---
+import type { MarkdownLayoutProps } from 'astro';
+import SectionMenu from '../components/SectionMenu.astro';
+import Base from './Base.astro';
+
+type Props = MarkdownLayoutProps<{ title: string; description: string }>;
+const { frontmatter, headings } = Astro.props;
+---
+
+<Base title={`${frontmatter.title} | Nicolas Contreras`} description={frontmatter.description}>
+  <SectionMenu headings={headings.filter((heading) => heading.depth === 2)} />
+  <h1>{frontmatter.title}</h1>
+  <p class="lead">{frontmatter.description}</p>
+  <slot />
+</Base>

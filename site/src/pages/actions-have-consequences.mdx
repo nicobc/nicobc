@@ -1,0 +1,123 @@
+---
+layout: ../layouts/Walkthrough.astro
+title: Actions have consequences
+description: 'A mental model for Spark: what your code describes, what makes it run, and what happens when it does.'
+---
+
+import Callout from '../components/Callout.astro';
+import CaptionedOutput from '../components/CaptionedOutput.astro';
+import Code from '../components/Code.astro';
+import Inputs from '../components/Inputs.astro';
+import Query from '../components/Query.astro';
+import Screenshot from '../components/Screenshot.astro';
+import { readNumbers, readText, splitPlans } from '../lib/experiments';
+
+export const inputs = readNumbers('anatomy');
+
+<Inputs
+  rows={[
+    [inputs.orders, 'orders, generated at random'],
+    [
+      inputs.customers,
+      `customers, so about ${(inputs.orders / inputs.customers).toLocaleString('en')} orders each`,
+    ],
+    [
+      inputs.partitions,
+      `partitions in the orders file, ${(inputs.orders / inputs.partitions).toLocaleString('en')} orders each`,
+    ],
+    [
+      Number(inputs.settings['spark.sql.shuffle.partitions']),
+      "partitions after a shuffle. Spark's default is 200",
+    ],
+    [inputs.cores, 'cores'],
+  ]}
+/>
+
+<Callout title="This is an illustration">
+  Twenty million rows fit in memory and do not justify Spark. The size is large enough to show the
+  mechanism and small enough to run on a laptop.
+</Callout>
+
+## What an action triggers
+
+Nothing is computed until an action such as `collect()`. Before running anything, Spark turns the code into a series of plans, which `explain(True)` prints.
+
+<Code
+  caption="Total amount per customer"
+  code={`totals = orders.groupBy("customer_id").agg(F.sum("amount").alias("total_amount"))
+totals.explain(True)
+totals.collect()`}
+  mark="collect()"
+/>
+
+<CaptionedOutput
+  caption="explain, logical plans"
+  text={splitPlans(readText('anatomy/explain.txt')).logical}
+/>
+
+The parsed plan is the code as written. The analyzed plan resolves columns and types against the schema. The optimized plan is the work of Catalyst, Spark's query optimizer. Here it added a `Project` that keeps two columns out of three: `order_id` is never used, so it is dropped. This is column pruning.
+
+The physical plan describes the operations to run. `explain` reads from the bottom up, and the Spark UI shows the same operations from the top down, with the number of rows that went through each one.
+
+<Query
+  caption="From 20,000,000 rows to 8,000 before the shuffle"
+  experiment="anatomy"
+  alt="Spark plan: 20,000,000 rows are scanned, aggregated to 8,000, exchanged and aggregated again."
+  marks={[
+    {
+      line: /FileScan/,
+      at: [12.7, 3],
+      note: '<strong>Scan.</strong> <code>FileScan</code> reads the Parquet file. <code>ReadSchema</code> lists the two columns left after column pruning.',
+    },
+    {
+      line: /partial_sum/,
+      at: [8, 47.9],
+      note: '<strong>Partial aggregation.</strong> <code>partial_sum</code> runs before the shuffle: each task reduces its own partition to one row per customer. Orders are spread at random, so every partition contains all 1,000 customers. 8 tasks × 1,000 customers = 8,000 rows.',
+    },
+    {
+      line: /Exchange/,
+      at: [20, 72.9],
+      note: '<strong>Shuffle.</strong> <code>Exchange</code> sends all the rows of a customer to the same partition, one of 10.',
+    },
+    {
+      line: /^\*\(2\) HashAggregate/,
+      at: [8.5, 92.2],
+      note: '<strong>Final aggregation.</strong> <code>sum</code> merges the 8 partial sums of each customer. The result has 1,000 rows.',
+    },
+  ]}
+/>
+
+Rows travel through the local disk and the network, which only carry bytes. Each task serializes its rows and writes them to disk: this is the shuffle write. The tasks that need them fetch and deserialize them: this is the shuffle read.
+
+One action started one job. The shuffle splits it into two stages, because every task of the first stage has to finish writing before the second stage can start.
+
+<Screenshot
+  caption="One job, two stages"
+  path="anatomy/job.png"
+  size="text"
+  alt="Spark UI job graph: stage 1 scans and aggregates, stage 2 starts after the exchange."
+/>
+
+<Screenshot
+  caption="One task per partition: 8 before the shuffle, 10 after. What one stage writes, the next one reads"
+  path="anatomy/stages.png"
+  alt="Spark UI stage table: stage 1 has 8 tasks and reads 63.8 MiB, stage 2 has 10 tasks."
+/>
+
+<Screenshot
+  caption="The 8 tasks of the first stage, on 4 cores"
+  path="anatomy/tasks.png"
+  alt="Spark UI timeline of eight tasks: four run first, then four more."
+  marks={[
+    { at: [42, 21], note: 'Only 4 tasks run at once because there are 4 cores.' },
+    {
+      at: [87, 63],
+      note: 'The other 4 start as cores free up. They finish sooner because the first 4 include the JVM warm-up, which every new application goes through.',
+    },
+  ]}
+/>
+
+<Callout title="In practice">
+  Partitions set how much work can run in parallel, and cores set how much does. A shuffle is where
+  one stage has to wait for another.
+</Callout>

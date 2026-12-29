@@ -1,0 +1,60 @@
+---
+/** Spark UI screenshot with markers. Positions are percentages of the image. */
+import { Image } from 'astro:assets';
+import { readImage } from '../lib/experiments';
+import Marker from './Marker.astro';
+
+interface Props {
+  path: string;
+  alt: string;
+  /** `wide` scrolls sideways on small screens instead of shrinking. */
+  size?: 'plan' | 'text' | 'wide';
+  markers?: [x: number, y: number][];
+}
+const { path, alt, size = 'wide', markers = [] } = Astro.props;
+---
+
+<div class="frame" tabindex={size === 'wide' ? 0 : undefined}>
+  <div class:list={['canvas', size]}>
+    <Image src={readImage(path)} {alt} quality="high" />
+    {markers.map(([x, y], index) => (
+      <Marker
+        number={index + 1}
+        style={`position:absolute;left:${x}%;top:${y}%;translate:-50% -50%`}
+      />
+    ))}
+  </div>
+</div>
+
+<style>
+  .frame {
+    padding: var(--space-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--screenshot-bg);
+    overflow-x: auto;
+  }
+
+  .canvas {
+    position: relative;
+    margin: auto;
+  }
+
+  .plan {
+    max-width: var(--width-plan);
+  }
+
+  .text {
+    max-width: 26rem;
+  }
+
+  .wide {
+    min-width: 40rem;
+  }
+
+  .canvas > :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

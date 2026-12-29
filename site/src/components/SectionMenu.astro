@@ -1,0 +1,153 @@
+---
+/**
+ * List of sections that stays in view. It sits in the left margin when there is room for it.
+ * Otherwise it is a bar that names the current section and opens the list.
+ */
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const { headings } = Astro.props;
+---
+
+<nav aria-label="Sections">
+  <details>
+    <summary>
+      <span>Sections</span>
+    </summary>
+    <ol>
+      {headings.map(({ slug, text }) => (
+        <li>
+          <a href={`#${slug}`}>{text}</a>
+        </li>
+      ))}
+    </ol>
+  </details>
+</nav>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('nav details')!;
+  const label = menu.querySelector('summary span')!;
+  const links = [...menu.querySelectorAll('a')];
+  const headings = links.map((link) => document.getElementById(link.hash.slice(1))!);
+
+  const hasMargin = matchMedia('(width >= 90rem)'); // same as the style below
+  const reset = () => (menu.open = hasMargin.matches);
+
+  function showCurrentSection() {
+    const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const started = headings.filter((h) => h.getBoundingClientRect().top < innerHeight / 3);
+    const current = atBottom ? links.at(-1) : links[started.length - 1];
+    links.forEach((link) => link.toggleAttribute('aria-current', link === current));
+    label.textContent = current?.textContent ?? 'Sections';
+  }
+
+  addEventListener('scroll', showCurrentSection, { passive: true });
+  document.addEventListener('click', ({ target }) => {
+    const inside = menu.contains(target as Node);
+    if (!inside || target instanceof HTMLAnchorElement) reset();
+  });
+  document.addEventListener('keydown', ({ key }) => {
+    if (key === 'Escape') reset();
+  });
+  hasMargin.addEventListener('change', reset);
+  reset();
+  showCurrentSection();
+</script>
+
+<style>
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    font-size: var(--text-small);
+  }
+
+  details {
+    position: relative;
+    width: min(100% - 2rem, var(--width-text));
+    margin: auto;
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.8rem 0;
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    content: '';
+    rotate: 45deg;
+    translate: -0.25rem 0.3rem;
+  }
+
+  ol {
+    position: absolute;
+    inset: 100% -1rem auto;
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--line);
+    border-radius: 0 0 var(--radius) var(--radius);
+    background: var(--bg);
+    box-shadow: 0 12px 24px var(--shadow);
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 0.65rem 0;
+    opacity: 0.7;
+    text-decoration: none;
+  }
+
+  a:hover,
+  a[aria-current] {
+    opacity: 1;
+  }
+
+  a[aria-current] {
+    font-weight: 700;
+  }
+
+  @media (width >= 90rem) {
+    nav {
+      --menu: 11rem;
+
+      position: fixed;
+      top: var(--space-5);
+      left: calc(50% - var(--width-wide) / 2 - var(--space-3) - var(--menu));
+      width: var(--menu);
+      border: 0;
+    }
+
+    details {
+      width: auto;
+    }
+
+    summary {
+      display: none;
+    }
+
+    ol {
+      position: static;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+  }
+</style>

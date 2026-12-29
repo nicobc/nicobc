@@ -1,0 +1,27 @@
+---
+/** Numbered dot linking a plan line, a place in a screenshot and a note. */
+interface Props {
+  number: number;
+  style?: string;
+}
+const { number, style } = Astro.props;
+---
+
+<b class="marker" {style}>
+  {number}
+</b>
+
+<style>
+  .marker {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--sans);
+    font-size: var(--text-marker);
+    line-height: 1;
+  }
+</style>

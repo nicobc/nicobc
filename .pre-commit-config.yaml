@@ -64,3 +64,17 @@ repos:
         language: system
         files: ^pipelines/orders/
         pass_filenames: false
+
+      - id: site-format
+        name: site format (prettier + stylelint)
+        entry: npm --prefix site run format
+        language: system
+        files: ^site/
+        pass_filenames: false
+
+      - id: site-check
+        name: site types
+        entry: npm --prefix site run check
+        language: system
+        files: ^site/
+        pass_filenames: false

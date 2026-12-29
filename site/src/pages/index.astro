@@ -1,0 +1,59 @@
+---
+import type { MarkdownInstance } from 'astro';
+import Base from '../layouts/Base.astro';
+
+const walkthroughs = Object.values(
+  import.meta.glob<MarkdownInstance<{ title: string; description: string }>>('./*.mdx', {
+    eager: true,
+  }),
+);
+---
+
+<Base
+  title="Nicolas Contreras"
+  description="Free material on data and software engineering, with a focus on distributed computing and Spark."
+>
+  <h1>Welcome,</h1>
+  <p class="lead">
+    Here you'll find free material on data and software engineering, with a focus on distributed
+    computing and Spark. The code is available in{' '}
+    <a href="https://github.com/nicobc/nicobc">the repo</a> for anyone to run and test.
+  </p>
+  <ul>
+    {walkthroughs.map(({ url, frontmatter }) => (
+      <li>
+        <a href={url}>
+          <strong>{frontmatter.title}</strong>
+          <span>{frontmatter.description}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<style>
+  ul {
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+  }
+
+  li a {
+    display: block;
+    padding: var(--space-2) 0;
+    text-decoration: none;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  span {
+    color: var(--soft);
+  }
+</style>
