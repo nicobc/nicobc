@@ -3,7 +3,9 @@ repos:
     rev: v0.11.0
     hooks:
       - id: ruff
+        files: ^pipelines/bcn-map/
       - id: ruff-format
+        files: ^pipelines/bcn-map/
 
   - repo: local
     hooks:
@@ -25,5 +27,40 @@ repos:
         name: pyright
         entry: uv run --directory pipelines/bcn-map pyright
         language: system
-        types: [python]
+        files: ^pipelines/bcn-map/.*\.py$
+        pass_filenames: false
+
+      - id: orders-ruff-check
+        name: orders ruff-check
+        entry: uv run --directory pipelines/orders ruff check --fix .
+        language: system
+        files: ^pipelines/orders/
+        pass_filenames: false
+
+      - id: orders-ruff-format
+        name: orders ruff-format
+        entry: uv run --directory pipelines/orders ruff format .
+        language: system
+        files: ^pipelines/orders/
+        pass_filenames: false
+
+      - id: orders-ty
+        name: orders ty
+        entry: uv run --directory pipelines/orders ty check
+        language: system
+        files: ^pipelines/orders/
+        pass_filenames: false
+
+      - id: orders-vulture
+        name: orders vulture
+        entry: uv run --directory pipelines/orders vulture
+        language: system
+        files: ^pipelines/orders/
+        pass_filenames: false
+
+      - id: orders-unit-tests
+        name: orders unit-tests
+        entry: uv run --directory pipelines/orders pytest -q tests/unit
+        language: system
+        files: ^pipelines/orders/
         pass_filenames: false

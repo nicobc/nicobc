@@ -3,6 +3,7 @@ _private/
 .claude/settings.local.json
 .DS_Store
 /data/
+/pipelines/orders/data/
 **/.venv/
 **/__pycache__/
 **/*.pyc

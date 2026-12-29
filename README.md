@@ -16,7 +16,7 @@ Barcelona rental price trends by neighbourhood, 2015–2023, sourced from the Ba
 
 ```
 app/          Angular frontend
-pipelines/    Python data pipelines (bcn-map: admin boundaries + rental prices)
+pipelines/    Python data pipelines (orders: PySpark; bcn-map: admin boundaries + rental prices)
 .github/      CI workflows and deploy
 .claude/      Agent instructions (Claude Code)
 ```
@@ -30,6 +30,18 @@ cd app
 npm install
 ng serve
 ```
+
+### Orders pipeline
+
+Requires [uv](https://docs.astral.sh/uv) and Java 17. The first command generates 1,000 customers and 2 million orders; `--customers`, `--orders` and `--seed` change that.
+
+```bash
+cd pipelines/orders
+uv run generate-data
+uv run compute-totals
+```
+
+Run the tests with `uv run pytest tests/unit` (no Spark session needed) and `uv run pytest tests/integration`.
 
 ### BCN map pipeline
 
